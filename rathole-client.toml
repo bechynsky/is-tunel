@@ -1,0 +1,12 @@
+[client]
+remote_addr = "<VPS_IP>:2333"
+default_token = "<RATHOLE_TOKEN>"
+
+[client.transport]
+type = "noise"
+
+[client.transport.noise]
+remote_public_key = "<SERVER_PUBLIC_KEY>"
+
+[client.services.laptop_web]
+local_addr = "host.docker.internal:8000"

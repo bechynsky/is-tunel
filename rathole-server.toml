@@ -1,0 +1,12 @@
+[server]
+bind_addr = "0.0.0.0:2333"
+default_token = "<RATHOLE_TOKEN>"
+
+[server.transport]
+type = "noise"
+
+[server.transport.noise]
+local_private_key = "<SERVER_PRIVATE_KEY>"
+
+[server.services.laptop_web]
+bind_addr = "10.13.13.1:8000"

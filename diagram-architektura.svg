@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" font-family="'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#3b82f6"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#f97316"/>
+    </marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#22c55e"/>
+    </marker>
+    <marker id="arr-violet" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#8b5cf6"/>
+    </marker>
+    <filter id="sh">
+      <feDropShadow dx="1" dy="2" stdDeviation="3" flood-opacity="0.08"/>
+    </filter>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="620" fill="url(#bg)" rx="12"/>
+
+  <!-- Title -->
+  <text x="480" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Architektura: Bezpečný vzdálený přístup k internímu IS</text>
+
+  <!-- ==================== INTERNET BAR ==================== -->
+  <rect x="20" y="375" width="920" height="24" rx="4" fill="#fef2f2" stroke="#fecaca" stroke-width="1" opacity="0.7"/>
+  <text x="480" y="391" text-anchor="middle" font-size="10" font-weight="600" fill="#dc2626" letter-spacing="3">INTERNET</text>
+
+  <!-- ==================== VPS ZONE ==================== -->
+  <rect x="250" y="52" width="460" height="310" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="480" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">VPS — Docker kontejnery</text>
+  <text x="480" y="92" text-anchor="middle" font-size="10" fill="#64748b">Veřejná IP · Otevřené porty: UDP 51820, TCP 2333, TCP 22</text>
+
+  <!-- VPN overlay -->
+  <rect x="275" y="155" width="410" height="195" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1" stroke-dasharray="5 3" opacity="0.7"/>
+  <text x="480" y="174" text-anchor="middle" font-size="10" font-weight="600" fill="#166534">VPN síť 10.13.13.0/24 (jen přes WireGuard)</text>
+
+  <!-- WireGuard Server -->
+  <rect x="290" y="105" width="155" height="44" rx="8" fill="#3b82f6" filter="url(#sh)"/>
+  <text x="367" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">WireGuard</text>
+  <text x="367" y="141" text-anchor="middle" font-size="9" fill="#bfdbfe">UDP 51820 · wg0</text>
+
+  <!-- Rathole Server -->
+  <rect x="515" y="105" width="155" height="44" rx="8" fill="#f97316" filter="url(#sh)"/>
+  <text x="592" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Rathole server</text>
+  <text x="592" y="141" text-anchor="middle" font-size="9" fill="#ffedd5">0.0.0.0:2333 · Noise</text>
+
+  <!-- CoreDNS -->
+  <rect x="300" y="190" width="160" height="50" rx="8" fill="#fff" stroke="#86efac" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="380" y="213" text-anchor="middle" font-size="12" font-weight="600" fill="#166534">CoreDNS</text>
+  <text x="380" y="228" text-anchor="middle" font-size="9" fill="#64748b">10.13.13.1:53 · is.home.arpa</text>
+
+  <!-- Caddy -->
+  <rect x="300" y="255" width="160" height="50" rx="8" fill="#fff" stroke="#7dd3fc" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="380" y="278" text-anchor="middle" font-size="12" font-weight="600" fill="#0369a1">Caddy</text>
+  <text x="380" y="293" text-anchor="middle" font-size="9" fill="#64748b">10.13.13.1:443 · tls internal</text>
+
+  <!-- Rathole endpoint -->
+  <rect x="500" y="255" width="160" height="50" rx="8" fill="#fff" stroke="#fdba74" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="580" y="278" text-anchor="middle" font-size="12" font-weight="600" fill="#c2410c">internal_web</text>
+  <text x="580" y="293" text-anchor="middle" font-size="9" fill="#64748b">10.13.13.1:8000 · rathole EP</text>
+
+  <!-- Arrow: Caddy → endpoint -->
+  <line x1="460" y1="280" x2="498" y2="280" stroke="#f97316" stroke-width="1.5" marker-end="url(#arr-orange)"/>
+
+  <!-- Arrow: Rathole server → endpoint (dashed) -->
+  <path d="M592,149 L592,170 Q592,185 610,185 L650,185 Q660,185 660,200 L660,275 Q660,285 658,285 L662,285" fill="none" stroke="#f97316" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-orange)"/>
+  <text x="668" y="230" font-size="8" fill="#f97316" transform="rotate(90,668,230)">tunel</text>
+
+  <!-- ==================== INTERNÍ SYSTÉM ==================== -->
+  <rect x="680" y="415" width="260" height="180" rx="14" fill="#fefce8" stroke="#fde047" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="810" y="440" text-anchor="middle" font-size="14" font-weight="700" fill="#854d0e">Interní systém</text>
+  <text x="810" y="455" text-anchor="middle" font-size="10" fill="#a16207">Privátní síť · žádný inbound port</text>
+
+  <!-- Rathole client -->
+  <rect x="700" y="470" width="220" height="36" rx="7" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2"/>
+  <text x="810" y="493" text-anchor="middle" font-size="11" font-weight="600" fill="#c2410c">Rathole klient → VPS:2333</text>
+
+  <!-- Web app -->
+  <rect x="700" y="518" width="220" height="40" rx="7" fill="#fff" stroke="#fde047" stroke-width="1.2"/>
+  <text x="810" y="538" text-anchor="middle" font-size="11" font-weight="600" fill="#854d0e">IS — Webová aplikace</text>
+  <text x="810" y="552" text-anchor="middle" font-size="9" fill="#64748b">127.0.0.1:8000</text>
+
+  <!-- Kill switch badge -->
+  <rect x="700" y="566" width="220" height="22" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="810" y="581" text-anchor="middle" font-size="9" font-weight="600" fill="#dc2626">⏻ Kill switch — zastavení klienta odpojí IS</text>
+
+  <!-- Arrow: Interní → VPS Rathole (through internet) -->
+  <path d="M810,470 L810,410 Q810,397 790,397 L660,397 Q640,397 640,380 L640,149 Q640,135 655,135 L670,135" fill="none" stroke="#f97316" stroke-width="2.2" marker-end="url(#arr-orange)"/>
+  <text x="770" y="407" font-size="9" font-weight="600" fill="#f97316">TCP 2333 (Noise)</text>
+
+  <!-- ==================== BYOD ==================== -->
+  <rect x="20" y="415" width="240" height="180" rx="14" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="140" y="440" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">BYOD zařízení</text>
+  <text x="140" y="455" text-anchor="middle" font-size="10" fill="#7c3aed">Mobil / tablet / PC</text>
+
+  <!-- WG client -->
+  <rect x="40" y="470" width="200" height="36" rx="7" fill="#fff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text x="140" y="493" text-anchor="middle" font-size="11" font-weight="600" fill="#5b21b6">WireGuard klient</text>
+
+  <!-- Browser -->
+  <rect x="40" y="518" width="200" height="50" rx="7" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text x="140" y="538" text-anchor="middle" font-size="11" font-weight="600" fill="#5b21b6">Prohlížeč</text>
+  <text x="140" y="554" text-anchor="middle" font-size="9" fill="#64748b">https://is.home.arpa</text>
+  <text x="140" y="565" text-anchor="middle" font-size="8" fill="#94a3b8">DNS = 10.13.13.1 · důvěra interní CA</text>
+
+  <!-- Arrow: BYOD WireGuard → VPS WireGuard (through internet) -->
+  <path d="M140,470 L140,410 Q140,397 160,397 L290,397 Q310,397 310,380 L310,149 Q310,135 325,135 L288,127" fill="none" stroke="#3b82f6" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="195" y="407" font-size="9" font-weight="600" fill="#3b82f6">UDP 51820</text>
+
+  <!-- Arrow: BYOD DNS → CoreDNS (VPN) -->
+  <path d="M240,495 L262,495 Q275,495 275,480 L275,225 Q275,215 298,215" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr-green)"/>
+  <text x="260" y="350" font-size="8" fill="#22c55e" transform="rotate(-90,260,350)">DNS (VPN)</text>
+
+  <!-- Arrow: BYOD HTTPS → Caddy (VPN) -->
+  <path d="M240,545 L255,545 Q268,545 268,530 L268,290 Q268,280 298,280" fill="none" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
+  <text x="248" y="430" font-size="8" fill="#8b5cf6" transform="rotate(-90,248,430)">HTTPS (VPN)</text>
+
+  <!-- ==================== LEGEND ==================== -->
+  <rect x="735" y="55" width="195" height="140" rx="8" fill="#fff" stroke="#e2e8f0" stroke-width="1" filter="url(#sh)"/>
+  <text x="832" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Legenda</text>
+
+  <line x1="752" y1="88" x2="782" y2="88" stroke="#3b82f6" stroke-width="2.2"/>
+  <text x="790" y="92" font-size="9" fill="#334155">WireGuard (šifrovaný)</text>
+
+  <line x1="752" y1="106" x2="782" y2="106" stroke="#f97316" stroke-width="2.2"/>
+  <text x="790" y="110" font-size="9" fill="#334155">Rathole (Noise šifrovaný)</text>
+
+  <line x1="752" y1="124" x2="782" y2="124" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="790" y="128" font-size="9" fill="#334155">DNS (jen přes VPN)</text>
+
+  <line x1="752" y1="142" x2="782" y2="142" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="790" y="146" font-size="9" fill="#334155">HTTPS (jen přes VPN)</text>
+
+  <rect x="752" y="156" width="12" height="8" rx="2" fill="#f0fdf4" stroke="#86efac" stroke-width="0.8" stroke-dasharray="3 2"/>
+  <text x="770" y="164" font-size="9" fill="#334155">Pouze VPN přístup</text>
+
+  <rect x="752" y="172" width="12" height="8" rx="2" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="770" y="180" font-size="9" fill="#334155">Docker kontejner</text>
+
+  <!-- Firewall badge -->
+  <rect x="250" y="345" width="460" height="18" rx="4" fill="#fef2f2" stroke="#fca5a5" stroke-width="0.8"/>
+  <text x="480" y="357" text-anchor="middle" font-size="8" font-weight="600" fill="#dc2626">Firewall: blokován TCP 80 / 443 / 53 z internetu</text>
+
+  <!-- Security layers (bottom) -->
+  <text x="480" y="610" text-anchor="middle" font-size="9" fill="#64748b">Bezpečnostní vrstvy: WireGuard VPN → Noise Protocol → Privátní DNS → Interní TLS → Kill switch → Žádný inbound</text>
+</svg>

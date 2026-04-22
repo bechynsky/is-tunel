@@ -1,0 +1,54 @@
+services:
+  wireguard:
+    image: lscr.io/linuxserver/wireguard
+    container_name: wireguard
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    network_mode: host
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - SERVERURL=<VPS_IP>
+      - SERVERPORT=51820
+      - PEERS=mobil
+      - PEERDNS=10.13.13.1
+      - INTERNAL_SUBNET=10.13.13.0/24
+      - ALLOWEDIPS=10.13.13.0/24
+    volumes:
+      - ./wg-config:/config
+    restart: unless-stopped
+
+  rathole:
+    image: rapiz1/rathole
+    container_name: rathole
+    network_mode: host
+    volumes:
+      - ./rathole-server.toml:/app/config.toml
+    command: --server /app/config.toml
+    depends_on:
+      - wireguard
+    restart: unless-stopped
+
+  coredns:
+    image: coredns/coredns:1.11.1
+    container_name: coredns
+    network_mode: host
+    command: -conf /Corefile
+    volumes:
+      - ./coredns.config:/Corefile:ro
+    depends_on:
+      - wireguard
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.8.4
+    container_name: caddy
+    network_mode: host
+    volumes:
+      - ./caddy.config:/etc/caddy/Caddyfile:ro
+      - ./caddy-data:/data
+      - ./caddy-config:/config
+    depends_on:
+      - wireguard
+    restart: unless-stopped
