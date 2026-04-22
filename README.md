@@ -8,9 +8,9 @@ Systém umožňuje přístup k webové aplikaci běžící v interní síti z li
 
 | Zóna | Umístění | Komponenty |
 |------|----------|------------|
-| **VPS (broker)** | Veřejný cloud | WireGuard server, Rathole server, CoreDNS, Caddy |
-| **Interní systém** | Privátní síť | Webová aplikace (IS), Rathole klient |
-| **BYOD zařízení** | Kdekoli | WireGuard klient, webový prohlížeč |
+| **VPS (broker)** | Veřejný cloud | [WireGuard](https://www.wireguard.com/) server, [Rathole](https://github.com/rapiz1/rathole) server, [CoreDNS](https://coredns.io/), [Caddy](https://caddyserver.com/) |
+| **Interní systém** | Privátní síť | Webová aplikace (IS), [Rathole](https://github.com/rapiz1/rathole) klient |
+| **BYOD zařízení** | Kdekoli | [WireGuard](https://www.wireguard.com/) klient, webový prohlížeč |
 
 ### Datový tok
 
