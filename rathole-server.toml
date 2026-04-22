@@ -9,4 +9,4 @@ type = "noise"
 local_private_key = "<SERVER_PRIVATE_KEY>"
 
 [server.services.laptop_web]
-bind_addr = "10.13.13.1:8000"
+bind_addr = "127.0.0.1:8000"

@@ -19,7 +19,7 @@ BYOD ──WireGuard (UDP 51820)──► VPS ◄──Rathole (TCP 2333)── 
   │                               │                              │
   │  https://is.home.arpa         │  Caddy (TLS terminace)       │  Web app
   └───────DNS (10.13.13.1)───────►│  CoreDNS (privátní zóna)     │  127.0.0.1:8000
-                                  │  10.13.13.1:8000 ◄───────────┘
+                                  │  127.0.0.1:8000 ◄────────────┘
 ```
 
 ### Bezpečnostní vrstvy
@@ -30,6 +30,7 @@ BYOD ──WireGuard (UDP 51820)──► VPS ◄──Rathole (TCP 2333)── 
 4. **Interní TLS** — Caddy s interní CA (`tls internal`)
 5. **Kill switch** — zastavení rathole klienta okamžitě odpojí IS
 6. **Žádný inbound** — interní síť neotevírá žádný příchozí port
+7. **Izolace backendu** — rathole endpoint naslouchá na `127.0.0.1:8000` (localhost), není přístupný přes VPN ani internet — přístup k IS je možný výhradně přes Caddy s TLS
 
 ## Prerekvizity
 
@@ -71,8 +72,8 @@ BYOD ──WireGuard (UDP 51820)──► VPS ◄──Rathole (TCP 2333)── 
 |-----------|--------|------------------|
 | `<VPS_IP>` | Veřejná IP adresa VPS | `docker-compose.yml` (`SERVERURL`), `rathole-client.toml` (`remote_addr`) |
 | `10.13.13.0/24` | Subnet WireGuard VPN sítě | `docker-compose.yml` (`INTERNAL_SUBNET`, `ALLOWEDIPS`) |
-| `10.13.13.1` | IP adresa VPS uvnitř VPN (gateway) | `docker-compose.yml` (`PEERDNS`), `rathole-server.toml` (`bind_addr` služby), `coredns.config` (`bind`, DNS záznam), `caddy.config` (`bind`, `reverse_proxy`) |
-| `127.0.0.1:8000` | Webová aplikace (IS) na interním systému | `rathole-client.toml` (`local_addr`) — případně `host.docker.internal:8000` v Dockeru |
+| `10.13.13.1` | IP adresa VPS uvnitř VPN (gateway) | `docker-compose.yml` (`PEERDNS`), `coredns.config` (`bind`, DNS záznam), `caddy.config` (`bind`) |
+| `127.0.0.1:8000` | Webová aplikace (IS) na interním systému / Rathole endpoint na VPS | `rathole-client.toml` (`local_addr`), `rathole-server.toml` (`bind_addr` služby), `caddy.config` (`reverse_proxy`) — případně `host.docker.internal:8000` v Dockeru |
 | `0.0.0.0:2333` | Rathole server — naslouchá na všech rozhraních | `rathole-server.toml` (`bind_addr` serveru) |
 | `1.1.1.1`, `8.8.8.8` | Veřejné DNS servery (forward pro dotazy mimo `home.arpa`) | `coredns.config` (`forward`) |
 
@@ -83,9 +84,9 @@ Při změně IP adresy je nutné ji aktualizovat ve **všech** souborech, kde se
 | Změna | Soubory k úpravě |
 |-------|-------------------|
 | **Veřejná IP VPS** (`<VPS_IP>`) | `docker-compose.yml` → `SERVERURL`, `rathole-client.toml` → `remote_addr` |
-| **VPN gateway** (`10.13.13.1`) | `docker-compose.yml` → `PEERDNS`, `rathole-server.toml` → `bind_addr` služby, `coredns.config` → `bind` + DNS záznam (3×), `caddy.config` → `bind` + `reverse_proxy` (2×) |
+| **VPN gateway** (`10.13.13.1`) | `docker-compose.yml` → `PEERDNS`, `coredns.config` → `bind` + DNS záznam (3×), `caddy.config` → `bind` |
 | **VPN subnet** (`10.13.13.0/24`) | `docker-compose.yml` → `INTERNAL_SUBNET` + `ALLOWEDIPS` — musí odpovídat VPN gateway výše |
-| **Port webové aplikace** (`:8000`) | `rathole-server.toml` → `bind_addr` služby, `rathole-client.toml` → `local_addr`, `caddy.config` → `reverse_proxy` |
+| **Port webové aplikace** (`:8000`) | `rathole-server.toml` → `bind_addr` služby (`127.0.0.1:8000`), `rathole-client.toml` → `local_addr`, `caddy.config` → `reverse_proxy` (`127.0.0.1:8000`) |
 | **Port Rathole** (`:2333`) | `rathole-server.toml` → `bind_addr` serveru, `rathole-client.toml` → `remote_addr` |
 
 ---
@@ -174,7 +175,7 @@ Očekávaný výstup:
 | `10.13.13.1:443` | Caddy | jen VPN |
 | `10.13.13.1:53` | CoreDNS | jen VPN |
 | `0.0.0.0:2333` | Rathole server | internet (pro klienta z interní sítě) |
-| `10.13.13.1:8000` | Rathole endpoint | jen VPN (backend pro Caddy) |
+| `127.0.0.1:8000` | Rathole endpoint | jen localhost (backend pro Caddy) |
 
 ### 7) Spuštění Rathole klienta v interní síti
 
@@ -363,6 +364,6 @@ docker logs caddy
 |---------|-------------|--------|
 | Rathole klient: `Connection refused 127.0.0.1:8000` | Web server neběží nebo rathole je v kontejneru | Spusť web server; u Dockeru použij `network_mode: host` nebo `host.docker.internal` |
 | CoreDNS neodpovídá | `dig @10.13.13.1 is.home.arpa` z VPS | `docker compose restart coredns`; ověř že Corefile má `bind 10.13.13.1` |
-| Caddy vrací 502 Bad Gateway | Backend (rathole endpoint) nedostupný | Ověř, že rathole klient běží a `ss -ltnup \| grep 8000` ukazuje `10.13.13.1:8000` |
+| Caddy vrací 502 Bad Gateway | Backend (rathole endpoint) nedostupný | Ověř, že rathole klient běží a `ss -ltnup \| grep 8000` ukazuje `127.0.0.1:8000` |
 | WireGuard se nepřipojí | Firewall blokuje UDP 51820 | Ověř pravidla firewallu / NSG na VPS |
 | Noise handshake selže | Nesprávné klíče | Znovu vygeneruj klíče pomocí `rathole-key-generator.py` a aktualizuj oba TOML soubory |
